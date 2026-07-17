@@ -1,0 +1,36 @@
+services:
+  php-apache:
+    build:
+      context: ./docker/php
+      dockerfile: Dockerfile
+    container_name: contacts-crud_app
+    ports:
+      - "8080:80"
+    volumes:
+      - .:/var/www/html
+    working_dir: /var/www/html
+    depends_on:
+      - db
+    networks:
+      - crud-network
+  db:
+    image: mysql:8.0
+    container_name: contacts-crud_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: contacts-crud
+      MYSQL_USER: admin
+      MYSQL_PASSWORD: secret
+    ports:
+      - "3307:3306"
+    volumes:
+      - crud-mysql_data:/var/lib/mysql
+      - ./docker/mysql/my.cnf:/etc/mysql/conf.d/my.cnf
+    networks:
+      - crud-network
+
+networks:
+  crud-network:
+
+volumes:
+  crud-mysql_data:
